@@ -33,20 +33,38 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// default for web search
+const (
+	DefaultSearXngUrl        = "http://localhost:8080"
+	DefaultSearchBodySizeMax = 2 << 20
+)
+
+type TypeWebSearchConf struct {
+	SearXngUrl        string `json:"SearXngUrl"`
+	SearchBodySizeMax int64  `json:"SearchBodySizeMax"`
+}
+
 // TypeWebSearch - using SearXNG
 type TypeWebSearch struct {
 	UrlParsed *url.URL // Parsed URL object of SearXNG_URL
 }
 
+var (
+	WebSearchConf = TypeWebSearchConf{
+		SearXngUrl:        DefaultSearXngUrl,
+		SearchBodySizeMax: DefaultSearchBodySizeMax,
+	}
+)
+
 // Register into a mcp.Server
 func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 	prefix := "TypeSearXng.Register"
 	var err error
-	t.UrlParsed, err = helper.UrlParse(conf.Conf.SearXngUrl)
+	t.UrlParsed, err = helper.UrlParse(WebSearchConf.SearXngUrl)
 	if err == nil {
 		slog.Debug(prefix, "config", slog.GroupValue(
-			slog.String("SearXngUrl", conf.Conf.SearXngUrl),
-			slog.Int64("BodySizeMax", conf.Conf.SearchBodySizeMax),
+			slog.String("SearXngUrl", WebSearchConf.SearXngUrl),
+			slog.Int64("BodySizeMax", WebSearchConf.SearchBodySizeMax),
 		))
 	} else {
 		slog.Error(prefix + ": " + err.Error())
@@ -63,4 +81,7 @@ func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 	)
 }
 
-func init() { server.Tools.Add(new(TypeWebSearch)) }
+func init() {
+	conf.Add(&WebSearchConf)
+	server.Tools.Add(new(TypeWebSearch))
+}

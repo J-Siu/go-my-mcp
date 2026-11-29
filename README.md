@@ -192,8 +192,13 @@ The server must be running before the client connects.
       ```go
       func init() { server.Tools.Add(New_Tool_Type) }
       ```
+3. If too specific configuration is required, create custom config struct. Then call `conf.Add()` in `init()`
 
-3. Add options in `conf.Conf.go` and `cmd.start.go`
+    ```go
+    func init() { conf.Add(&myConf) }
+    ```
+
+    Read `webfetch_tool.go` and `websearch_tool.go` as examples.
 
 ## License
 

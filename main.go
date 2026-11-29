@@ -22,7 +22,10 @@ THE SOFTWARE.
 
 package main
 
-import "github.com/J-Siu/go-my-mcp/cmd"
+import (
+	"github.com/J-Siu/go-my-mcp/cmd"
+	_ "github.com/J-Siu/go-my-mcp/tool"
+)
 
 func main() {
 	cmd.Execute()

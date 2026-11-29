@@ -79,7 +79,7 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 	// prepare search endpoint
 	slog.Debug(prefix, "query", input.Query)
 	if err == nil {
-		endpoint_str, err = url.JoinPath(conf.Conf.SearXngUrl, "search")
+		endpoint_str, err = url.JoinPath(WebSearchConf.SearXngUrl, "search")
 	}
 	if err == nil {
 		httpUrl, err = url.Parse(endpoint_str)
@@ -114,7 +114,7 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 		}
 	}
 	if err == nil {
-		body, err = io.ReadAll(io.LimitReader(httpRes.Body, conf.Conf.SearchBodySizeMax))
+		body, err = io.ReadAll(io.LimitReader(httpRes.Body, WebSearchConf.SearchBodySizeMax))
 		if err != nil {
 			err = fmt.Errorf("SearXNG HTTP %s: %s: %w", httpRes.Status, strings.TrimSpace(string(body)), err)
 		}

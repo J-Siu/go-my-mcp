@@ -31,7 +31,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/J-Siu/go-my-mcp/conf"
 	"github.com/J-Siu/go-my-mcp/helper"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -78,12 +77,12 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 		client := &http.Client{
 			Timeout: 15 * time.Second,
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
-				if conf.Conf.RedirectMax == 0 {
+				if WebFetchConf.RedirectMax == 0 {
 					return http.ErrUseLastResponse
 				}
 				redirects = len(via)
-				if redirects >= conf.Conf.RedirectMax {
-					return fmt.Errorf("stopped after %d redirects", conf.Conf.RedirectMax)
+				if redirects >= WebFetchConf.RedirectMax {
+					return fmt.Errorf("stopped after %d redirects", WebFetchConf.RedirectMax)
 				}
 				// each hop must obey the same rules as the requested URL
 				if _, err := helper.UrlParse(req.URL.String()); err != nil {
@@ -111,10 +110,10 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 		}
 	}
 	if err == nil {
-		body, err = io.ReadAll(io.LimitReader(httpRes.Body, conf.Conf.FetchBodySizeMax+1))
+		body, err = io.ReadAll(io.LimitReader(httpRes.Body, WebFetchConf.FetchBodySizeMax+1))
 	}
-	if err == nil && len(body) > int(conf.Conf.FetchBodySizeMax) {
-		err = fmt.Errorf("Exceeds the %d-byte limit", conf.Conf.FetchBodySizeMax)
+	if err == nil && len(body) > int(WebFetchConf.FetchBodySizeMax) {
+		err = fmt.Errorf("Exceeds the %d-byte limit", WebFetchConf.FetchBodySizeMax)
 	}
 	if err != nil {
 		// the caller only gets the error text, so keep the details here

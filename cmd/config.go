@@ -23,9 +23,6 @@ THE SOFTWARE.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-
 	"github.com/J-Siu/go-my-mcp/conf"
 	"github.com/spf13/cobra"
 )
@@ -37,13 +34,18 @@ var configCmd = &cobra.Command{
 	Short:   "Show the effective configuration",
 	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		out, err := json.MarshalIndent(conf.SafeConf(&conf.Conf), "", "  ")
-		if err != nil {
-			return err
+		if !conf.ConfBase.Debug {
+			printConf()
 		}
-		// stdout, so the output can be piped; cmd.Println would use stderr
-		_, err = fmt.Fprintln(cmd.OutOrStdout(), string(out))
-		return err
+		return nil
+
+		// out, err := json.MarshalIndent(conf.SafeConf(&conf.Conf), "", "  ")
+		// if err != nil {
+		// 	return err
+		// }
+		// // stdout, so the output can be piped; cmd.Println would use stderr
+		// _, err = fmt.Fprintln(cmd.OutOrStdout(), string(out))
+		// return err
 	},
 }
 

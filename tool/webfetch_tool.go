@@ -30,6 +30,24 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// default for web fetch
+const (
+	DefaultFetchBodySizeMax = 2 << 20
+	DefaultRedirectMax      = 10
+)
+
+type TypeWebFetchConf struct {
+	FetchBodySizeMax int64 `json:"FetchBodySizeMax"`
+	RedirectMax      int   `json:"RedirectMax"`
+}
+
+var (
+	WebFetchConf = TypeWebFetchConf{
+		FetchBodySizeMax: DefaultFetchBodySizeMax,
+		RedirectMax:      DefaultRedirectMax,
+	}
+)
+
 type TypeWebFetch struct{}
 
 // Register into a mcp.Server
@@ -37,8 +55,8 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 	prefix := "TypeWebFetch.Register"
 
 	slog.Debug(prefix, "config", slog.GroupValue(
-		slog.Int64("BodySizeMax", conf.Conf.FetchBodySizeMax),
-		slog.Int("RedirectMax", conf.Conf.RedirectMax),
+		slog.Int64("BodySizeMax", WebFetchConf.FetchBodySizeMax),
+		slog.Int("RedirectMax", WebFetchConf.RedirectMax),
 	))
 	mcp.AddTool(
 		mcpServer,
@@ -49,4 +67,7 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 	)
 }
 
-func init() { server.Tools.Add(new(TypeWebFetch)) }
+func init() {
+	conf.Add(&WebFetchConf)
+	server.Tools.Add(new(TypeWebFetch))
+}
