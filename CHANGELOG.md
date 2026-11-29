@@ -1,3 +1,9 @@
+- v1.1.0
+  - feat: allow tool specific config struct in tool file, without modifying `conf`
+- v1.0.9
+  - refactor: mv Tool interface into server
+- v1.0.8
+  - dep: use go-helper-mini
 - v1.0.7
   - Doc: Update README
   - Refactor
