@@ -25,6 +25,7 @@ package conf
 import (
 	"fmt"
 	"log/slog"
+	"reflect"
 	"strings"
 
 	"github.com/J-Siu/go-helper-mini/file"
@@ -61,6 +62,7 @@ func init() {
 // Add - add conf into the array
 func Add(c any) {
 	ConfList = append(ConfList, c)
+	registerEnvKeys(c)
 }
 
 // Read the config file
@@ -88,4 +90,33 @@ func populate(c any) (err error) {
 		err = fmt.Errorf("%s: %w", prefix, err)
 	}
 	return err
+}
+
+// registerEnvKeys ensures AutomaticEnv and Unmarshal use the same known keys.
+//
+// TODO: this may not be necessary in viper v1.22.x
+func registerEnvKeys(c any) {
+	value := reflect.ValueOf(c)
+	if value.Kind() != reflect.Pointer || value.IsNil() {
+		return
+	}
+
+	value = value.Elem()
+	if value.Kind() != reflect.Struct {
+		return
+	}
+
+	typ := value.Type()
+	for i := range typ.NumField() {
+		field := typ.Field(i)
+		key := field.Name
+		if tag := field.Tag.Get("json"); tag != "" {
+			if name := strings.Split(tag, ",")[0]; name != "-" && name != "" {
+				key = name
+			}
+		}
+		if err := Vip.BindEnv(key); err != nil {
+			panic("conf.Add: " + err.Error())
+		}
+	}
 }

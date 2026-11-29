@@ -1,3 +1,5 @@
+- v1.1.1
+  - fix: read env when there is no config file
 - v1.1.0
   - feat: allow tool specific config struct in tool file, without modifying `conf`
 - v1.0.9
