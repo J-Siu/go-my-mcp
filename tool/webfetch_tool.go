@@ -36,13 +36,15 @@ const (
 	DefaultRedirectMax      = 10
 )
 
-type TypeWebFetchConf struct {
+type TypeConfWebFetch struct {
+	ConfName         string
 	FetchBodySizeMax int64 `json:"FetchBodySizeMax"`
 	RedirectMax      int   `json:"RedirectMax"`
 }
 
 var (
-	WebFetchConf = TypeWebFetchConf{
+	ConfWebFetch = TypeConfWebFetch{
+		ConfName:         "ConfWebFetch",
 		FetchBodySizeMax: DefaultFetchBodySizeMax,
 		RedirectMax:      DefaultRedirectMax,
 	}
@@ -55,8 +57,8 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 	prefix := "TypeWebFetch.Register"
 
 	slog.Debug(prefix, "config", slog.GroupValue(
-		slog.Int64("BodySizeMax", WebFetchConf.FetchBodySizeMax),
-		slog.Int("RedirectMax", WebFetchConf.RedirectMax),
+		slog.Int64("BodySizeMax", ConfWebFetch.FetchBodySizeMax),
+		slog.Int("RedirectMax", ConfWebFetch.RedirectMax),
 	))
 	mcp.AddTool(
 		mcpServer,
@@ -68,6 +70,6 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 }
 
 func init() {
-	conf.Add(&WebFetchConf)
+	conf.Add(&ConfWebFetch)
 	server.Tools.Add(new(TypeWebFetch))
 }

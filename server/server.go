@@ -41,7 +41,7 @@ type TypeServer struct {
 func (t *TypeServer) Run() (err error) {
 	prefix := "TypeServer.Run"
 
-	t.Auth.Key = conf.Conf.ApiKey
+	t.Auth.Key = ConfServer.ApiKey
 	t.Server = mcp.NewServer(&mcp.Implementation{
 		Name:    conf.AppName,
 		Version: ver.BuildVersion(),
@@ -51,12 +51,12 @@ func (t *TypeServer) Run() (err error) {
 	Tools.Register(t.Server)
 
 	// MCP server using mcp go-sdk
-	slog.Debug(prefix, "listen", conf.Conf.ListenAddress, "auth", conf.Conf.ApiKey != "")
+	slog.Debug(prefix, "listen", ConfServer.ListenAddress, "auth", ConfServer.ApiKey != "")
 	handler := mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return t.Server },
 		nil,
 	)
-	err = http.ListenAndServe(conf.Conf.ListenAddress, t.Auth.Middleware(handler))
+	err = http.ListenAndServe(ConfServer.ListenAddress, t.Auth.Middleware(handler))
 	return fmt.Errorf("%s: %w", prefix, err)
 }
 

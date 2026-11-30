@@ -77,12 +77,12 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 		client := &http.Client{
 			Timeout: 15 * time.Second,
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
-				if WebFetchConf.RedirectMax == 0 {
+				if ConfWebFetch.RedirectMax == 0 {
 					return http.ErrUseLastResponse
 				}
 				redirects = len(via)
-				if redirects >= WebFetchConf.RedirectMax {
-					return fmt.Errorf("stopped after %d redirects", WebFetchConf.RedirectMax)
+				if redirects >= ConfWebFetch.RedirectMax {
+					return fmt.Errorf("stopped after %d redirects", ConfWebFetch.RedirectMax)
 				}
 				// each hop must obey the same rules as the requested URL
 				if _, err := helper.UrlParse(req.URL.String()); err != nil {
@@ -110,10 +110,10 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 		}
 	}
 	if err == nil {
-		body, err = io.ReadAll(io.LimitReader(httpRes.Body, WebFetchConf.FetchBodySizeMax+1))
+		body, err = io.ReadAll(io.LimitReader(httpRes.Body, ConfWebFetch.FetchBodySizeMax+1))
 	}
-	if err == nil && len(body) > int(WebFetchConf.FetchBodySizeMax) {
-		err = fmt.Errorf("Exceeds the %d-byte limit", WebFetchConf.FetchBodySizeMax)
+	if err == nil && len(body) > int(ConfWebFetch.FetchBodySizeMax) {
+		err = fmt.Errorf("Exceeds the %d-byte limit", ConfWebFetch.FetchBodySizeMax)
 	}
 	if err != nil {
 		// the caller only gets the error text, so keep the details here

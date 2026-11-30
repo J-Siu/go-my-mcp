@@ -55,9 +55,7 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&conf.ConfBase.Debug, "Debug", "d", conf.ConfBase.Debug, "debug logging")
-	rootCmd.PersistentFlags().BoolVarP(&conf.Conf.SkipTlsVerify, "SkipTlsVerify", "", conf.Conf.SkipTlsVerify, "skip TLS verify")
 	rootCmd.PersistentFlags().StringVarP(&conf.ConfBase.Config, "Config", "c", conf.DefaultConfig, "config file path (default: "+conf.DefaultConfig+")")
-	rootCmd.PersistentFlags().StringVarP(&conf.Conf.ListenAddress, "ListenAddress", "l", conf.Conf.ListenAddress, "HTTP listen address")
 
 	if err := conf.Vip.BindPFlags(rootCmd.PersistentFlags()); err != nil {
 		panic("cmd.init: " + err.Error())

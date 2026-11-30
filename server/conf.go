@@ -20,12 +20,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package conf
+package server
 
-type TypeConf struct {
+import (
+	"encoding/json"
+
+	"github.com/J-Siu/go-my-mcp/conf"
+)
+
+type TypeConfServer struct {
+	ConfName      string `json:"ConfName"`
 	ApiKey        string `json:"ApiKey"` // Shared secret required from clients. Empty disables access control.
 	ListenAddress string `json:"ListenAddress"`
-	SkipTlsVerify bool   `json:"SkipTlsVerify"`
 }
 
 const (
@@ -34,7 +40,29 @@ const (
 )
 
 var (
-	Conf = TypeConf{ListenAddress: DefaultListenAddress}
+	ConfServer = TypeConfServer{
+		ConfName:      "ConfServer",
+		ListenAddress: DefaultListenAddress,
+	}
 )
 
-func init() { Add(&Conf) }
+func (t *TypeConfServer) MarshalJSON() ([]byte, error) {
+	type safeConf struct {
+		ConfName      string
+		ApiKey        string `json:"ApiKey,omitempty"` // Shared secret required from clients. Empty disables access control.
+		ListenAddress string `json:"ListenAddress"`
+		SkipTlsVerify bool   `json:"SkipTlsVerify"`
+	}
+	out := safeConf{
+		ConfName:      t.ConfName,
+		ApiKey:        t.ApiKey,
+		ListenAddress: t.ListenAddress,
+		// SkipTlsVerify: t.SkipTlsVerify,
+	}
+	if out.ApiKey != "" {
+		out.ApiKey = txt_Redacted
+	}
+	return json.Marshal(out)
+}
+
+func init() { conf.Add(&ConfServer) }

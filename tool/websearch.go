@@ -34,7 +34,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/J-Siu/go-my-mcp/conf"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -79,7 +78,7 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 	// prepare search endpoint
 	slog.Debug(prefix, "query", input.Query)
 	if err == nil {
-		endpoint_str, err = url.JoinPath(WebSearchConf.SearXngUrl, "search")
+		endpoint_str, err = url.JoinPath(ConfWebSearch.SearXngUrl, "search")
 	}
 	if err == nil {
 		httpUrl, err = url.Parse(endpoint_str)
@@ -97,7 +96,7 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 	if err == nil {
 		httpReq.Header.Set("Accept", "application/json")
 
-		if conf.Conf.SkipTlsVerify {
+		if ConfWebSearch.SkipTlsVerify {
 			httpClient = http.DefaultClient
 		} else {
 			httpClient = &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
@@ -114,7 +113,7 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 		}
 	}
 	if err == nil {
-		body, err = io.ReadAll(io.LimitReader(httpRes.Body, WebSearchConf.SearchBodySizeMax))
+		body, err = io.ReadAll(io.LimitReader(httpRes.Body, ConfWebSearch.SearchBodySizeMax))
 		if err != nil {
 			err = fmt.Errorf("SearXNG HTTP %s: %s: %w", httpRes.Status, strings.TrimSpace(string(body)), err)
 		}

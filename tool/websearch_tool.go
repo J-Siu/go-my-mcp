@@ -39,9 +39,11 @@ const (
 	DefaultSearchBodySizeMax = 2 << 20
 )
 
-type TypeWebSearchConf struct {
+type TypeConfWebSearch struct {
+	ConfName          string
 	SearXngUrl        string `json:"SearXngUrl"`
 	SearchBodySizeMax int64  `json:"SearchBodySizeMax"`
+	SkipTlsVerify     bool   `json:"SkipTlsVerify"`
 }
 
 // TypeWebSearch - using SearXNG
@@ -50,7 +52,8 @@ type TypeWebSearch struct {
 }
 
 var (
-	WebSearchConf = TypeWebSearchConf{
+	ConfWebSearch = TypeConfWebSearch{
+		ConfName:          "ConfWebSearch",
 		SearXngUrl:        DefaultSearXngUrl,
 		SearchBodySizeMax: DefaultSearchBodySizeMax,
 	}
@@ -60,11 +63,11 @@ var (
 func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 	prefix := "TypeSearXng.Register"
 	var err error
-	t.UrlParsed, err = helper.UrlParse(WebSearchConf.SearXngUrl)
+	t.UrlParsed, err = helper.UrlParse(ConfWebSearch.SearXngUrl)
 	if err == nil {
 		slog.Debug(prefix, "config", slog.GroupValue(
-			slog.String("SearXngUrl", WebSearchConf.SearXngUrl),
-			slog.Int64("BodySizeMax", WebSearchConf.SearchBodySizeMax),
+			slog.String("SearXngUrl", ConfWebSearch.SearXngUrl),
+			slog.Int64("BodySizeMax", ConfWebSearch.SearchBodySizeMax),
 		))
 	} else {
 		slog.Error(prefix + ": " + err.Error())
@@ -82,6 +85,6 @@ func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 }
 
 func init() {
-	conf.Add(&WebSearchConf)
+	conf.Add(&ConfWebSearch)
 	server.Tools.Add(new(TypeWebSearch))
 }

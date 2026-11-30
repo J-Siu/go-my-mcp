@@ -39,12 +39,16 @@ const (
 )
 
 type TypeConfBase struct {
-	Config string
-	Debug  bool
+	ConfName string
+	Config   string `json:"Config"`
+	Debug    bool   `json:"Debug"`
 }
 
 var (
-	ConfBase = TypeConfBase{Config: DefaultConfig}
+	ConfBase = TypeConfBase{
+		ConfName: "ConfBase",
+		Config:   DefaultConfig,
+	}
 	ConfList []any
 	Vip      = viper.New()
 )
