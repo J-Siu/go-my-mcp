@@ -30,6 +30,7 @@ import (
 	"github.com/J-Siu/go-helper-mini/ver"
 	"github.com/J-Siu/go-my-mcp/conf"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 var rootCmd = &cobra.Command{
@@ -57,7 +58,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVarP(&conf.ConfBase.Debug, "Debug", "d", conf.ConfBase.Debug, "debug logging")
 	rootCmd.PersistentFlags().StringVarP(&conf.ConfBase.Config, "Config", "c", conf.DefaultConfig, "config file path (default: "+conf.DefaultConfig+")")
 
-	if err := conf.Vip.BindPFlags(rootCmd.PersistentFlags()); err != nil {
+	if err := viper.BindPFlags(rootCmd.PersistentFlags()); err != nil {
 		panic("cmd.init: " + err.Error())
 	}
 }

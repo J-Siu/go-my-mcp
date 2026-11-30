@@ -50,14 +50,13 @@ var (
 		Config:   DefaultConfig,
 	}
 	ConfList []any
-	Vip      = viper.New()
 )
 
 func init() {
-	Vip.SetConfigType("json")
-	Vip.SetEnvPrefix(EnvPrefix)
-	Vip.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
-	Vip.AutomaticEnv()
+	viper.SetConfigType("json")
+	viper.SetEnvPrefix(EnvPrefix)
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	viper.AutomaticEnv()
 
 	Add(&ConfBase)
 	EnableDebug(ConfBase.Debug)
@@ -71,13 +70,13 @@ func Add(c any) {
 
 // Read the config file
 func Load() {
-	configFile := Vip.GetString("Config")
+	configFile := viper.GetString("Config")
 	if configFile == "" {
 		configFile = DefaultConfig
 	}
-	Vip.SetConfigFile(file.TildeEnvExpand(configFile))
-	if err := Vip.ReadInConfig(); err != nil {
-		if Vip.GetBool("Debug") {
+	viper.SetConfigFile(file.TildeEnvExpand(configFile))
+	if err := viper.ReadInConfig(); err != nil {
+		if viper.GetBool("Debug") {
 			slog.Warn("could not read config file; continuing without it", "config", configFile, "error", err)
 		}
 	}
@@ -90,7 +89,7 @@ func Load() {
 // populate - values into all conf in ConfList
 func populate(c any) (err error) {
 	const prefix = "TypeConf.populate"
-	if err = Vip.Unmarshal(c); err != nil {
+	if err = viper.Unmarshal(c); err != nil {
 		err = fmt.Errorf("%s: %w", prefix, err)
 	}
 	return err
@@ -119,7 +118,7 @@ func registerEnvKeys(c any) {
 				key = name
 			}
 		}
-		if err := Vip.BindEnv(key); err != nil {
+		if err := viper.BindEnv(key); err != nil {
 			panic("conf.Add: " + err.Error())
 		}
 	}
