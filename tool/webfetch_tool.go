@@ -25,7 +25,7 @@ package tool
 import (
 	"log/slog"
 
-	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/confbase"
 	"github.com/J-Siu/go-my-mcp/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -37,14 +37,15 @@ const (
 )
 
 type TypeConfWebFetch struct {
-	ConfName         string
+	Name string
+
 	FetchBodySizeMax int64 `json:"FetchBodySizeMax"`
 	RedirectMax      int   `json:"RedirectMax"`
 }
 
 var (
 	ConfWebFetch = TypeConfWebFetch{
-		ConfName:         "ConfWebFetch",
+		Name:             "ConfWebFetch",
 		FetchBodySizeMax: DefaultFetchBodySizeMax,
 		RedirectMax:      DefaultRedirectMax,
 	}
@@ -70,6 +71,6 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 }
 
 func init() {
-	conf.Add(&ConfWebFetch)
+	confbase.Add(&ConfWebFetch)
 	server.Tools.Add(new(TypeWebFetch))
 }

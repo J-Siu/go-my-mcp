@@ -28,19 +28,29 @@ import (
 
 	"github.com/J-Siu/go-helper-mini/str"
 	"github.com/J-Siu/go-helper-mini/ver"
-	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/confbase"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
 
+const (
+	AppName       = "go-my-mcp"
+	DefaultConfig = "~/.config/" + AppName + ".json"
+	EnvPrefix     = "GO_MY_MCP"
+)
+
 var rootCmd = &cobra.Command{
-	Use:     conf.AppName,
+	Use:     AppName,
 	Short:   "MCP for SearXNG",
 	Version: ver.BuildVersion(),
 	// Resolve the effective configuration once for every sub command, after flag parsing
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) (err error) {
-		conf.Load()
-		if conf.ConfBase.Debug {
+		confbase.ConfBase.AppName = "go-my-mcp"
+		confbase.ConfBase.Config = "~/.config/" + AppName + ".json"
+		confbase.ConfBase.EnvPrefix = "GO_MY_MCP"
+		confbase.Init()
+		confbase.Load()
+		if confbase.ConfBase.Debug {
 			printConf()
 		}
 		return err
@@ -55,8 +65,8 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.PersistentFlags().BoolVarP(&conf.ConfBase.Debug, "Debug", "d", conf.ConfBase.Debug, "debug logging")
-	rootCmd.PersistentFlags().StringVarP(&conf.ConfBase.Config, "Config", "c", conf.DefaultConfig, "config file path (default: "+conf.DefaultConfig+")")
+	rootCmd.PersistentFlags().BoolVarP(&confbase.ConfBase.Debug, "Debug", "d", confbase.ConfBase.Debug, "debug logging")
+	rootCmd.PersistentFlags().StringVarP(&confbase.ConfBase.Config, "Config", "c", DefaultConfig, "config file path (default: "+DefaultConfig+")")
 
 	if err := viper.BindPFlags(rootCmd.PersistentFlags()); err != nil {
 		panic("cmd.init: " + err.Error())
@@ -65,7 +75,7 @@ func init() {
 
 func printConf() {
 	fmt.Println("Version:", ver.BuildVersion())
-	for _, conf := range conf.ConfList {
+	for _, conf := range confbase.ConfList {
 		fmt.Println(str.Struct2String("", conf, true))
 	}
 }

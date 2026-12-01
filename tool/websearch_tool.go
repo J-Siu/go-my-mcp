@@ -27,7 +27,7 @@ import (
 
 	"log/slog"
 
-	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/confbase"
 	"github.com/J-Siu/go-my-mcp/helper"
 	"github.com/J-Siu/go-my-mcp/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -40,7 +40,8 @@ const (
 )
 
 type TypeConfWebSearch struct {
-	ConfName          string
+	Name string
+
 	SearXngUrl        string `json:"SearXngUrl"`
 	SearchBodySizeMax int64  `json:"SearchBodySizeMax"`
 	SkipTlsVerify     bool   `json:"SkipTlsVerify"`
@@ -53,7 +54,7 @@ type TypeWebSearch struct {
 
 var (
 	ConfWebSearch = TypeConfWebSearch{
-		ConfName:          "ConfWebSearch",
+		Name:              "ConfWebSearch",
 		SearXngUrl:        DefaultSearXngUrl,
 		SearchBodySizeMax: DefaultSearchBodySizeMax,
 	}
@@ -85,6 +86,6 @@ func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 }
 
 func init() {
-	conf.Add(&ConfWebSearch)
+	confbase.Add(&ConfWebSearch)
 	server.Tools.Add(new(TypeWebSearch))
 }

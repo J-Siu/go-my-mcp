@@ -20,7 +20,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package conf
+package confbase
 
 import (
 	"fmt"
@@ -32,37 +32,30 @@ import (
 	"github.com/spf13/viper"
 )
 
-const (
-	AppName       = "go-my-mcp"
-	DefaultConfig = "~/.config/" + AppName + ".json"
-	EnvPrefix     = "GO_MY_MCP"
-)
-
 type TypeConfBase struct {
-	ConfName string
-	Config   string `json:"Config"`
-	Debug    bool   `json:"Debug"`
+	Name string
+
+	AppName   string
+	Config    string
+	Debug     bool
+	EnvPrefix string
 }
 
 var (
-	ConfBase = TypeConfBase{
-		ConfName: "ConfBase",
-		Config:   DefaultConfig,
-	}
+	ConfBase = TypeConfBase{Name: "ConfBase"}
 	ConfList []any
 )
 
-func init() {
+func Init() {
 	viper.SetConfigType("json")
-	viper.SetEnvPrefix(EnvPrefix)
+	viper.SetEnvPrefix(ConfBase.EnvPrefix)
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viper.AutomaticEnv()
-
 	Add(&ConfBase)
 	EnableDebug(ConfBase.Debug)
 }
 
-// Add - add conf into the array
+// Add - add config into the array
 func Add(c any) {
 	ConfList = append(ConfList, c)
 	registerEnvKeys(c)
@@ -70,14 +63,13 @@ func Add(c any) {
 
 // Read the config file
 func Load() {
-	configFile := viper.GetString("Config")
-	if configFile == "" {
-		configFile = DefaultConfig
+	if viper.GetString("Config") != "" {
+		ConfBase.Config = viper.GetString("Config")
 	}
-	viper.SetConfigFile(file.TildeEnvExpand(configFile))
+	viper.SetConfigFile(file.TildeEnvExpand(ConfBase.Config))
 	if err := viper.ReadInConfig(); err != nil {
 		if viper.GetBool("Debug") {
-			slog.Warn("could not read config file; continuing without it", "config", configFile, "error", err)
+			slog.Warn("could not read config file; continuing without it", "config", ConfBase.Config, "error", err)
 		}
 	}
 	for _, conf := range ConfList {

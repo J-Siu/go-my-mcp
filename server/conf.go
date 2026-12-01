@@ -25,23 +25,24 @@ package server
 import (
 	"encoding/json"
 
-	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/confbase"
 )
-
-type TypeConfServer struct {
-	ConfName      string `json:"ConfName"`
-	ApiKey        string `json:"ApiKey"` // Shared secret required from clients. Empty disables access control.
-	ListenAddress string `json:"ListenAddress"`
-}
 
 const (
 	DefaultListenAddress = ":9000"
 	txt_Redacted         = "<redacted>"
 )
 
+type TypeConfServer struct {
+	Name string `json:"ConfName"`
+
+	ApiKey        string `json:"ApiKey"` // Shared secret required from clients. Empty disables access control.
+	ListenAddress string `json:"ListenAddress"`
+}
+
 var (
 	ConfServer = TypeConfServer{
-		ConfName:      "ConfServer",
+		Name:          "ConfServer",
 		ListenAddress: DefaultListenAddress,
 	}
 )
@@ -54,10 +55,9 @@ func (t *TypeConfServer) MarshalJSON() ([]byte, error) {
 		SkipTlsVerify bool   `json:"SkipTlsVerify"`
 	}
 	out := safeConf{
-		ConfName:      t.ConfName,
+		ConfName:      t.Name,
 		ApiKey:        t.ApiKey,
 		ListenAddress: t.ListenAddress,
-		// SkipTlsVerify: t.SkipTlsVerify,
 	}
 	if out.ApiKey != "" {
 		out.ApiKey = txt_Redacted
@@ -65,4 +65,4 @@ func (t *TypeConfServer) MarshalJSON() ([]byte, error) {
 	return json.Marshal(out)
 }
 
-func init() { conf.Add(&ConfServer) }
+func init() { confbase.Add(&ConfServer) }

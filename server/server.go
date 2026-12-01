@@ -28,7 +28,7 @@ import (
 	"net/http"
 
 	"github.com/J-Siu/go-helper-mini/ver"
-	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/confbase"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -43,7 +43,7 @@ func (t *TypeServer) Run() (err error) {
 
 	t.Auth.Key = ConfServer.ApiKey
 	t.Server = mcp.NewServer(&mcp.Implementation{
-		Name:    conf.AppName,
+		Name:    confbase.ConfBase.AppName,
 		Version: ver.BuildVersion(),
 	}, &mcp.ServerOptions{Logger: slog.Default()})
 

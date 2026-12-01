@@ -23,7 +23,7 @@ THE SOFTWARE.
 package cmd
 
 import (
-	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/confbase"
 	"github.com/spf13/cobra"
 )
 
@@ -34,7 +34,7 @@ var configCmd = &cobra.Command{
 	Short:   "Show the effective configuration",
 	Args:    cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if !conf.ConfBase.Debug {
+		if !confbase.ConfBase.Debug {
 			printConf()
 		}
 		return nil
