@@ -23,8 +23,8 @@ THE SOFTWARE.
 package cmd
 
 import (
-	"github.com/J-Siu/go-my-mcp/confbase"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 )
 
 // configCmd represents the config command
@@ -33,19 +33,10 @@ var configCmd = &cobra.Command{
 	Aliases: []string{"c"},
 	Short:   "Show the effective configuration",
 	Args:    cobra.NoArgs,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		if !confbase.ConfBase.Debug {
-			printConf()
+	Run: func(cmd *cobra.Command, args []string) {
+		if !viper.GetBool("debug") {
+			printConf(false)
 		}
-		return nil
-
-		// out, err := json.MarshalIndent(conf.SafeConf(&conf.Conf), "", "  ")
-		// if err != nil {
-		// 	return err
-		// }
-		// // stdout, so the output can be piped; cmd.Println would use stderr
-		// _, err = fmt.Fprintln(cmd.OutOrStdout(), string(out))
-		// return err
 	},
 }
 

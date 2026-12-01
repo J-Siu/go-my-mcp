@@ -22,12 +22,6 @@ THE SOFTWARE.
 
 package server
 
-import (
-	"encoding/json"
-
-	"github.com/J-Siu/go-my-mcp/confbase"
-)
-
 const (
 	DefaultListenAddress = ":9000"
 	txt_Redacted         = "<redacted>"
@@ -46,23 +40,3 @@ var (
 		ListenAddress: DefaultListenAddress,
 	}
 )
-
-func (t *TypeConfServer) MarshalJSON() ([]byte, error) {
-	type safeConf struct {
-		ConfName      string
-		ApiKey        string `json:"ApiKey,omitempty"` // Shared secret required from clients. Empty disables access control.
-		ListenAddress string `json:"ListenAddress"`
-		SkipTlsVerify bool   `json:"SkipTlsVerify"`
-	}
-	out := safeConf{
-		ConfName:      t.Name,
-		ApiKey:        t.ApiKey,
-		ListenAddress: t.ListenAddress,
-	}
-	if out.ApiKey != "" {
-		out.ApiKey = txt_Redacted
-	}
-	return json.Marshal(out)
-}
-
-func init() { confbase.Add(&ConfServer) }

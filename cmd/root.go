@@ -51,7 +51,8 @@ var rootCmd = &cobra.Command{
 		confbase.Init()
 		confbase.Load()
 		if confbase.ConfBase.Debug {
-			printConf()
+			fmt.Println("Version:", ver.BuildVersion())
+			printConf(true)
 		}
 		return err
 	},
@@ -73,9 +74,12 @@ func init() {
 	}
 }
 
-func printConf() {
-	fmt.Println("Version:", ver.BuildVersion())
-	for _, conf := range confbase.ConfList {
-		fmt.Println(str.Struct2String("", conf, true))
+func printConf(debug bool) {
+	if debug {
+		for _, conf := range confbase.ConfList {
+			fmt.Println(str.Struct2String("", conf, true))
+		}
+	} else {
+		fmt.Println(str.Struct2String("", viper.AllSettings(), true))
 	}
 }
