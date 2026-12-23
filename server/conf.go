@@ -22,6 +22,8 @@ THE SOFTWARE.
 
 package server
 
+import "github.com/J-Siu/go-my-mcp/conf"
+
 const (
 	DefaultListenAddress = ":9000"
 	txt_Redacted         = "<redacted>"
@@ -40,3 +42,7 @@ var (
 		ListenAddress: DefaultListenAddress,
 	}
 )
+
+func init() {
+	conf.Add(&ConfServer)
+}
