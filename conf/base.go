@@ -20,7 +20,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-package confbase
+package conf
 
 import (
 	"fmt"
@@ -28,53 +28,60 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/J-Siu/go-helper-mini/file"
 	"github.com/spf13/viper"
 )
 
-type TypeConfBase struct {
-	Name string
-
-	AppName   string
-	Config    string
-	Debug     bool
-	EnvPrefix string
-}
-
 var (
-	ConfBase = TypeConfBase{Name: "ConfBase"}
-	ConfList []any
+	Base      = TypeBase{Name: "Base"}
+	Basename  string // config file basename
+	EnvPrefix string
+	List      []any
+	Loaded    string // config filepath loaded
 )
 
+type TypeBase struct {
+	// required
+	Debug bool
+	// custom
+	Name string
+}
+
 func Init() {
-	viper.SetConfigType("json")
-	viper.SetEnvPrefix(ConfBase.EnvPrefix)
+	viper.SetEnvPrefix(EnvPrefix)
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viper.AutomaticEnv()
-	Add(&ConfBase)
-	EnableDebug(ConfBase.Debug)
+	EnableDebug(Base.Debug)
+	Add(&Base)
 }
 
 // Add - add config into the array
 func Add(c any) {
-	ConfList = append(ConfList, c)
+	List = append(List, c)
 	registerEnvKeys(c)
 }
 
 // Read the config file
 func Load() {
-	if viper.GetString("Config") != "" {
-		ConfBase.Config = viper.GetString("Config")
+	const prefix = "TypeConf.Load"
+	var (
+		err error
+	)
+	configFile := viper.GetString("Config")
+	if configFile == "" {
+		viper.SetConfigName(Basename)
+		viper.AddConfigPath(".")
+		viper.AddConfigPath("$HOME")
+		viper.AddConfigPath("$HOME/.config")
+		viper.SetConfigType("json")
 	}
-	viper.SetConfigFile(file.TildeEnvExpand(ConfBase.Config))
-	if err := viper.ReadInConfig(); err != nil {
-		if viper.GetBool("Debug") {
-			slog.Warn("could not read config file; continuing without it", "config", ConfBase.Config, "error", err)
+	if err = viper.ReadInConfig(); err != nil && viper.GetBool("Debug") {
+		slog.Warn("could not read config file; continuing without it", "error", err)
+	} else {
+		EnableDebug(Base.Debug)
+		Loaded = viper.ConfigFileUsed()
+		for _, conf := range List {
+			populate(conf)
 		}
-	}
-	for _, conf := range ConfList {
-		populate(conf)
-		EnableDebug(ConfBase.Debug)
 	}
 }
 
