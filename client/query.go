@@ -16,13 +16,21 @@ type bearerTransport struct {
 	token string
 }
 
+type QueryResult struct {
+	Server          *mcp.Implementation     `json:"serverInfo,omitempty"`
+	ProtocolVersion string                  `json:"protocolVersion,omitempty"`
+	Instructions    string                  `json:"instructions,omitempty"`
+	Capabilities    *mcp.ServerCapabilities `json:"capabilities,omitempty"`
+	Tools           []*mcp.Tool             `json:"tools"`
+}
+
 func (t bearerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	req = req.Clone(req.Context())
 	req.Header.Set("Authorization", "Bearer "+t.token)
 	return t.base.RoundTrip(req)
 }
 
-func query(ctx context.Context, url, token string) ([]*mcp.Tool, error) {
+func query(ctx context.Context, url, token string) (*QueryResult, error) {
 	url = strings.TrimSpace(url)
 	if url == "" {
 		return nil, fmt.Errorf("MCP server URL is required")
@@ -50,24 +58,32 @@ func query(ctx context.Context, url, token string) ([]*mcp.Tool, error) {
 	}
 	defer session.Close()
 
-	var tools []*mcp.Tool
+	initialize := session.InitializeResult()
+	result := &QueryResult{}
+	if initialize != nil {
+		result.Server = initialize.ServerInfo
+		result.ProtocolVersion = initialize.ProtocolVersion
+		result.Instructions = initialize.Instructions
+		result.Capabilities = initialize.Capabilities
+	}
+
 	params := &mcp.ListToolsParams{}
 	for {
-		result, err := session.ListTools(ctx, params)
+		toolResult, err := session.ListTools(ctx, params)
 		if err != nil {
-			return tools, fmt.Errorf("list MCP tools: %w", err)
+			return result, fmt.Errorf("list MCP tools: %w", err)
 		}
-		tools = append(tools, result.Tools...)
-		if result.NextCursor == "" {
-			return tools, nil
+		result.Tools = append(result.Tools, toolResult.Tools...)
+		if toolResult.NextCursor == "" {
+			return result, nil
 		}
-		params.Cursor = result.NextCursor
+		params.Cursor = toolResult.NextCursor
 	}
 }
 
 // Query connects to an MCP server, authenticates with token when provided,
-// and returns the server's available tools.
-func Query(url, token string) ([]*mcp.Tool, error) {
+// and returns server information and the server's available tools.
+func Query(url, token string) (*QueryResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	return query(ctx, url, token)
