@@ -17,7 +17,7 @@ var token string
 var queryDetails bool
 var queryJSON bool
 var queryCmd = &cobra.Command{
-	Use:     "query",
+	Use:     "query <url>",
 	Aliases: []string{"q"},
 	Short:   "query a mcp server",
 	RunE: func(cmd *cobra.Command, args []string) (err error) {
@@ -69,8 +69,11 @@ var queryCmd = &cobra.Command{
 					}
 					fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", tool.Name, tool.Description)
 				}
+			} else {
+				cmd.SilenceUsage = true
 			}
 		} else {
+			cmd.SilenceUsage = true
 			err = errors.New("Require mcp server url")
 		}
 		return
@@ -80,7 +83,7 @@ var queryCmd = &cobra.Command{
 func init() {
 	c := queryCmd
 	rootCmd.AddCommand(c)
-	c.Flags().StringVarP(&token, "token", "t", "", "authenticate token")
+	c.Flags().StringVarP(&token, "token", "t", "", "authentication token")
 	c.Flags().BoolVar(&queryDetails, "details", false, "show tool titles, schemas, and annotations")
 	c.Flags().BoolVar(&queryJSON, "json", false, "output complete tool information as JSON")
 	c.MarkFlagsMutuallyExclusive("details", "json")
