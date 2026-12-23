@@ -74,6 +74,9 @@ func init() {
 
 func printConf(debug bool) {
 	fmt.Println("Version:", ver.BuildVersion())
+	if len(conf.Loaded) > 0 {
+		fmt.Println("Config Loaded:", conf.Loaded)
+	}
 	if debug {
 		for _, conf := range conf.List {
 			fmt.Println(str.Struct2String("", conf, true))
