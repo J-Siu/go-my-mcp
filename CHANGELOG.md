@@ -1,3 +1,12 @@
+- v1.1.2
+  - 89bd950 feat: add mcp query
+  - 46d0acb fix: register server config
+  - 4d7597a feat: print config file path if loaded
+  - ea42baa refactor: conf
+  - 401983b fix: conf output
+  - 031da03 refactor: - package conf -> confbase
+  - 8406878 refactor: use 'viper' directly
+  - 5a377bd mv server conf into server folder - better conf type and var naming feat: - redact api key from ConfServer output
 - v1.1.1
   - fix: read env when there is no config file
 - v1.1.0
