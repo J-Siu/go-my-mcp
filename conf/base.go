@@ -76,13 +76,12 @@ func Load() {
 	}
 	if err = viper.ReadInConfig(); err != nil && viper.GetBool("Debug") {
 		slog.Warn("could not read config file; continuing without it", "error", err)
-	} else {
-		EnableDebug(Base.Debug)
-		Loaded = viper.ConfigFileUsed()
-		for _, conf := range List {
-			if populate(conf) != nil {
-				slog.Error(err.Error())
-			}
+	}
+	EnableDebug(Base.Debug)
+	Loaded = viper.ConfigFileUsed()
+	for _, conf := range List {
+		if populate(conf) != nil {
+			slog.Error(err.Error())
 		}
 	}
 }
