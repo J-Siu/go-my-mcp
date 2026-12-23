@@ -31,32 +31,32 @@ import (
 	"github.com/spf13/viper"
 )
 
+const (
+	Basename  = "go-my-mcp" // config file basename
+	EnvPrefix = "GO_MY_MCP"
+)
+
 var (
-	Base      = TypeBase{Name: "Base"}
-	Basename  string // config file basename
-	EnvPrefix string
-	List      []any
-	Loaded    string // config filepath loaded
+	Base   TypeBase
+	List   = make(map[string]any)
+	Loaded string // config filepath loaded
 )
 
 type TypeBase struct {
-	// required
 	Debug bool
-	// custom
-	Name string
 }
 
-func Init() {
+func init() {
 	viper.SetEnvPrefix(EnvPrefix)
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viper.AutomaticEnv()
 	EnableDebug(Base.Debug)
-	Add(&Base)
+	Add("base", &Base)
 }
 
 // Add - add config into the array
-func Add(c any) {
-	List = append(List, c)
+func Add(name string, c any) {
+	List[name] = c
 	registerEnvKeys(c)
 }
 
@@ -80,7 +80,9 @@ func Load() {
 		EnableDebug(Base.Debug)
 		Loaded = viper.ConfigFileUsed()
 		for _, conf := range List {
-			populate(conf)
+			if populate(conf) != nil {
+				slog.Error(err.Error())
+			}
 		}
 	}
 }

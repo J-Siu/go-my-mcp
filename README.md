@@ -192,10 +192,10 @@ The server must be running before the client connects.
       ```go
       func init() { server.Tools.Add(New_Tool_Type) }
       ```
-3. If too specific configuration is required, create custom config struct. Then call `conf.Add()` in `init()`
+3. If tool specific configuration is required, create custom config struct. Then call `conf.Add()` in `init()`
 
     ```go
-    func init() { conf.Add(&myConf) }
+    func init() { conf.Add("ConfigName",&myConf) }
     ```
 
     Read `webfetch_tool.go` and `websearch_tool.go` as examples.
@@ -203,3 +203,5 @@ The server must be running before the client connects.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+<!-- cspell:words APIKEY LISTENADDRESS SEARXNGURL websearch -->

@@ -30,19 +30,12 @@ const (
 )
 
 type TypeConfServer struct {
-	Name string `json:"ConfName"`
-
 	ApiKey        string `json:"ApiKey"` // Shared secret required from clients. Empty disables access control.
 	ListenAddress string `json:"ListenAddress"`
 }
 
-var (
-	ConfServer = TypeConfServer{
-		Name:          "ConfServer",
-		ListenAddress: DefaultListenAddress,
-	}
-)
+var ConfServer = TypeConfServer{ListenAddress: DefaultListenAddress}
 
 func init() {
-	conf.Add(&ConfServer)
+	conf.Add("server", &ConfServer)
 }

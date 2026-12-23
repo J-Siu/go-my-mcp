@@ -45,9 +45,6 @@ var rootCmd = &cobra.Command{
 	Version: ver.BuildVersion(),
 	// Resolve the effective configuration once for every sub command, after flag parsing
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) (err error) {
-		conf.Basename = "go-my-mcp"
-		conf.EnvPrefix = "GO_MY_MCP"
-		conf.Init()
 		conf.Load()
 		if conf.Base.Debug {
 			printConf(true)
@@ -78,7 +75,8 @@ func printConf(debug bool) {
 		fmt.Println("Config Loaded:", conf.Loaded)
 	}
 	if debug {
-		for _, conf := range conf.List {
+		for name, conf := range conf.List {
+			fmt.Println(name + ":")
 			fmt.Println(str.Struct2String("", conf, true))
 		}
 	} else {

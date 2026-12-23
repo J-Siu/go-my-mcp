@@ -37,15 +37,12 @@ const (
 )
 
 type TypeConfWebFetch struct {
-	Name string
-
 	FetchBodySizeMax int64 `json:"FetchBodySizeMax"`
 	RedirectMax      int   `json:"RedirectMax"`
 }
 
 var (
 	ConfWebFetch = TypeConfWebFetch{
-		Name:             "ConfWebFetch",
 		FetchBodySizeMax: DefaultFetchBodySizeMax,
 		RedirectMax:      DefaultRedirectMax,
 	}
@@ -71,6 +68,6 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 }
 
 func init() {
-	conf.Add(&ConfWebFetch)
+	conf.Add("ConfWebFetch", &ConfWebFetch)
 	server.Tools.Add(new(TypeWebFetch))
 }

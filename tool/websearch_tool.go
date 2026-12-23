@@ -40,8 +40,6 @@ const (
 )
 
 type TypeConfWebSearch struct {
-	Name string
-
 	SearXngUrl        string `json:"SearXngUrl"`
 	SearchBodySizeMax int64  `json:"SearchBodySizeMax"`
 	SkipTlsVerify     bool   `json:"SkipTlsVerify"`
@@ -54,7 +52,6 @@ type TypeWebSearch struct {
 
 var (
 	ConfWebSearch = TypeConfWebSearch{
-		Name:              "ConfWebSearch",
 		SearXngUrl:        DefaultSearXngUrl,
 		SearchBodySizeMax: DefaultSearchBodySizeMax,
 	}
@@ -86,6 +83,6 @@ func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 }
 
 func init() {
-	conf.Add(&ConfWebSearch)
+	conf.Add("ConfWebSearch", &ConfWebSearch)
 	server.Tools.Add(new(TypeWebSearch))
 }
