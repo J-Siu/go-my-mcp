@@ -1,3 +1,10 @@
+- v1.1.3
+  - 88851cb refactor: simplify query output
+  - 71e73b1 feat: query result include server info
+  - f417b9a doc: update query usage message
+  - 1b89682 refactor: conf.Add(), conf.init()
+  - 4c6ec2b feat: add gitignore
+  - 1adb3d7 fix: use build info for client version
 - v1.1.2
   - 89bd950 feat: add mcp query
   - 46d0acb fix: register server config
