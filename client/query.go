@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/J-Siu/go-helper-mini/ver"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -37,7 +38,7 @@ func query(ctx context.Context, url, token string) ([]*mcp.Tool, error) {
 
 	client := mcp.NewClient(&mcp.Implementation{
 		Name:    "go-my-mcp-query",
-		Version: "1.0.0",
+		Version: ver.BuildVersion(),
 	}, nil)
 	session, err := client.Connect(ctx, &mcp.StreamableClientTransport{
 		Endpoint:             url,
