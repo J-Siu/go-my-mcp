@@ -54,7 +54,7 @@ func (t *TypeAuth) Middleware(next http.Handler) http.Handler {
 		if !ok || subtle.ConstantTimeCompare([]byte(presented), expected) != 1 {
 			slog.Warn("TypeAuth.Middleware: unauthorized",
 				"remote", r.RemoteAddr, "path", r.URL.Path)
-			w.Header().Set("WWW-Authenticate", `Bearer realm="`+conf.Basename+`"`)
+			w.Header().Set("WWW-Authenticate", `Bearer realm="`+conf.AppName+`"`)
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}

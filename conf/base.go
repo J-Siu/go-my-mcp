@@ -32,7 +32,7 @@ import (
 )
 
 const (
-	Basename  = "go-my-mcp" // config file basename
+	AppName   = "go-my-mcp" // config file basename
 	EnvPrefix = "GO_MY_MCP"
 )
 
@@ -44,14 +44,6 @@ var (
 
 type TypeBase struct {
 	Debug bool
-}
-
-func init() {
-	viper.SetEnvPrefix(EnvPrefix)
-	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
-	viper.AutomaticEnv()
-	EnableDebug(Base.Debug)
-	Add("base", &Base)
 }
 
 // Add - add config into the array
@@ -68,22 +60,29 @@ func Load() {
 	)
 	configFile := viper.GetString("Config")
 	if configFile == "" {
-		viper.SetConfigName(Basename)
-		viper.AddConfigPath(".")
-		viper.AddConfigPath("$HOME")
 		viper.AddConfigPath("$HOME/.config")
+		viper.AddConfigPath("$HOME")
+		viper.AddConfigPath(".")
+		viper.SetConfigName(AppName)
 		viper.SetConfigType("json")
 	}
 	if err = viper.ReadInConfig(); err != nil && viper.GetBool("Debug") {
-		slog.Warn("could not read config file; continuing without it", "error", err)
+		slog.Warn("cannot read config file; continuing without it", "error", err)
 	}
-	EnableDebug(Base.Debug)
 	Loaded = viper.ConfigFileUsed()
 	for _, conf := range List {
 		if populate(conf) != nil {
 			slog.Error(err.Error())
 		}
 	}
+	EnableDebug(Base.Debug)
+}
+
+func init() {
+	viper.SetEnvPrefix(EnvPrefix)
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	viper.AutomaticEnv()
+	Add("base", &Base)
 }
 
 // populate - values into all conf in ConfList

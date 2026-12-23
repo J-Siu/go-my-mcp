@@ -43,7 +43,7 @@ func (t *TypeServer) Run() (err error) {
 
 	t.Auth.Key = ConfServer.ApiKey
 	t.Server = mcp.NewServer(&mcp.Implementation{
-		Name:    conf.Basename,
+		Name:    conf.AppName,
 		Version: ver.BuildVersion(),
 	}, &mcp.ServerOptions{Logger: slog.Default()})
 
