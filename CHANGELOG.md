@@ -1,3 +1,5 @@
+- v1.1.7
+  - Added MCP endpoint compatibility for `/`, `/mcp`, and `/mcp/`
 - v1.1.6
   - Added SSRF protection for `web_fetch`, including private-address filtering and checked dial redirects
   - Added `/healthz` and `/readyz` endpoints, request IDs, HTTP timeouts, and graceful shutdown

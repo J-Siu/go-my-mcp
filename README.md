@@ -62,6 +62,8 @@ The MCP endpoint is served at `/mcp` using the streamable HTTP transport:
 http://localhost:9000/mcp
 ```
 
+The endpoint also accepts `/` and `/mcp/` as aliases for `/mcp`; query parameters are preserved.
+
 Health endpoints are available outside MCP authentication:
 
 ```text

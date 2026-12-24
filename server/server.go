@@ -99,7 +99,19 @@ func requestLogging(next http.Handler) http.Handler {
 
 func newHTTPHandler(mcpHandler http.Handler, auth TypeAuth) http.Handler {
 	mux := http.NewServeMux()
+	mux.Handle("/", auth.Middleware(mcpHandler))
 	mux.Handle("/mcp", auth.Middleware(mcpHandler))
+	mux.HandleFunc("/mcp/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/mcp/" {
+			http.NotFound(w, r)
+			return
+		}
+		normalized := r.Clone(r.Context())
+		urlCopy := *r.URL
+		urlCopy.Path = "/mcp"
+		normalized.URL = &urlCopy
+		auth.Middleware(mcpHandler).ServeHTTP(w, normalized)
+	})
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)

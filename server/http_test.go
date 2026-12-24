@@ -49,3 +49,34 @@ func TestHealthEndpointsRemainOutsideMCPAuthentication(t *testing.T) {
 		t.Fatalf("status = %d; want %d", res.Code, http.StatusOK)
 	}
 }
+
+func TestMCPTrailingSlashInitialize(t *testing.T) {
+	handler := newHTTPHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/mcp" {
+			t.Fatalf("normalized path = %q; want /mcp", r.URL.Path)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}), TypeAuth{})
+
+	req := httptest.NewRequest(http.MethodPost, "/mcp/?tenant=test", nil)
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, req)
+
+	if res.Code != http.StatusNoContent {
+		t.Fatalf("status = %d; want %d", res.Code, http.StatusNoContent)
+	}
+}
+
+func TestRootEndpointInitialize(t *testing.T) {
+	handler := newHTTPHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}), TypeAuth{})
+
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, req)
+
+	if res.Code != http.StatusNoContent {
+		t.Fatalf("status = %d; want %d", res.Code, http.StatusNoContent)
+	}
+}
