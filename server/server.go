@@ -92,6 +92,22 @@ func requestLogging(next http.Handler) http.Handler {
 	})
 }
 
+func newHTTPHandler(mcpHandler http.Handler, auth TypeAuth) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("/mcp", auth.Middleware(mcpHandler))
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	})
+	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ready"}`))
+	})
+	return requestLogging(mux)
+}
+
 // Run - register all tools in `tool.Tools` and start mcp server
 func (t *TypeServer) Run() (err error) {
 	prefix := "TypeServer.Run"
@@ -111,22 +127,11 @@ func (t *TypeServer) Run() (err error) {
 		func(*http.Request) *mcp.Server { return t.Server },
 		nil,
 	)
-	mux := http.NewServeMux()
-	mux.Handle("/mcp", t.Auth.Middleware(handler))
-	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
-	})
-	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ready"}`))
-	})
+	httpHandler := newHTTPHandler(handler, t.Auth)
 
 	httpServer := &http.Server{
 		Addr:              ConfServer.ListenAddress,
-		Handler:           requestLogging(mux),
+		Handler:           httpHandler,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,
