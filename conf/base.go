@@ -65,13 +65,15 @@ func Load() {
 		viper.AddConfigPath(".")
 		viper.SetConfigName(AppName)
 		viper.SetConfigType("json")
+	} else {
+		viper.SetConfigFile(configFile)
 	}
 	if err = viper.ReadInConfig(); err != nil && viper.GetBool("Debug") {
 		slog.Warn("cannot read config file; continuing without it", "error", err)
 	}
 	Loaded = viper.ConfigFileUsed()
 	for _, conf := range List {
-		if populate(conf) != nil {
+		if err = populate(conf); err != nil {
 			slog.Error(err.Error())
 		}
 	}
