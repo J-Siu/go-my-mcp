@@ -25,10 +25,12 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/J-Siu/go-helper-mini/str"
 	"github.com/J-Siu/go-helper-mini/ver"
 	"github.com/J-Siu/go-my-mcp/conf"
+	"github.com/J-Siu/go-my-mcp/server"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -80,9 +82,25 @@ func printConf(debug bool) {
 	if debug {
 		for name, conf := range conf.List {
 			fmt.Println(name + ":")
+			if name == "server" {
+				if serverConf, ok := conf.(*server.TypeConfServer); ok {
+					redacted := *serverConf
+					if redacted.ApiKey != "" {
+						redacted.ApiKey = "<redacted>"
+					}
+					fmt.Println(str.Struct2String("", &redacted, true))
+					continue
+				}
+			}
 			fmt.Println(str.Struct2String("", conf, true))
 		}
 	} else {
-		fmt.Println(str.Struct2String("", viper.AllSettings(), true))
+		settings := viper.AllSettings()
+		for key, value := range settings {
+			if strings.EqualFold(key, "ApiKey") && value != nil {
+				settings[key] = "<redacted>"
+			}
+		}
+		fmt.Println(str.Struct2String("", settings, true))
 	}
 }

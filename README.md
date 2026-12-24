@@ -14,8 +14,10 @@ Project can act as a framework to implement additional mcp tools.
 Notes:
 
 - `web_fetch` follows up to `RedirectMax` redirects (default 10) and times out after 15s. Every hop must be a plain `http`/`https` URL without embedded credentials; `redirect_count` reports how many hops were followed, and `url` is the final URL. `RedirectMax: 0` disables following — the 3xx response is returned as-is.
+- `web_fetch` only accepts public destinations and rejects loopback, private, link-local, multicast, and other non-public addresses.
 - Response body limits are configurable per tool: `FetchBodySizeMax` for `web_fetch`, `SearchBodySizeMax` for `web_search` (both default to 2 MiB).
 - `web_search` requires a SearXNG instance with the JSON output format enabled.
+- `web_search` times out after 15s. `SkipTlsVerify` is `false` by default and should remain disabled unless the SearXNG service uses an intentionally untrusted certificate.
 
 ## Requirements
 
@@ -126,13 +128,8 @@ These are persistent (root) flags, so they work with every sub command:
 
 | Flag | Key | Default | Description |
 | --- | --- | --- | --- |
-| `-c`, `--FileConf` | `FileConf` | `~/.config/go-my-mcp.json` | Config file path |
-| `-l`, `--ListenAddress` | `ListenAddress` | `:9000` | HTTP listen address |
-| `-u`, `--SearXngUrl` | `SearXngUrl` | `http://localhost:8080` | SearXNG base URL |
-| | `--RedirectMax` | `10` | Max redirects followed by `web_fetch` |
-| | `--FetchBodySizeMax` | `2097152` | `web_fetch` body limit in bytes |
-| | `--SearchBodySizeMax` | `2097152` | `web_search` body limit in bytes |
-| `-d`, `--Debug` | `Debug` | `false` | Debug logging |
+| `-c`, `--config` | config file | `~/.config/go-my-mcp.json` | Config file path |
+| `-d`, `--debug` | `Debug` | `false` | Debug logging |
 
 ### Access control
 
@@ -190,7 +187,7 @@ The server must be running before the client connects.
 | --- | --- |
 | [main.go](main.go) | Entry point, calls `cmd.Execute()` |
 | [cmd/](cmd) | CLI commands: `root`, `start`, `config` |
-| [global/](global) | Configuration type, viper wiring and shared helpers |
+| [conf/](conf) | Configuration type, viper wiring and shared helpers |
 | [server/](server) | MCP server construction and HTTP transport and `Tool` interface |
 | [tool/](tool) | Tool implementations (`searxng`, `webfetch`) |
 

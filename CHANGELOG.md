@@ -1,3 +1,10 @@
+- v1.1.6
+  - Added SSRF protection for `web_fetch`, including private-address filtering and checked dial redirects
+  - Added `/healthz` and `/readyz` endpoints, request IDs, HTTP timeouts, and graceful shutdown
+  - Corrected SearXNG TLS verification and added search response/query limits
+  - Added startup configuration validation and a receive-scoped tool registry
+  - Expanded security, endpoint, and tool test coverage
+  - Added push, pull-request, race, vet, and release test gates
 - v1.1.5
   - 2407f86 fix: command line config was not used
   - 663d445 fix: conf enable debug after populate
