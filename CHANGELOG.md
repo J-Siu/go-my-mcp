@@ -1,3 +1,6 @@
+- v1.1.5
+  - 2407f86 fix: command line config was not used
+  - 663d445 fix: conf enable debug after populate
 - v1.1.3
   - 88851cb refactor: simplify query output
   - 71e73b1 feat: query result include server info
