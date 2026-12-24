@@ -23,6 +23,7 @@ THE SOFTWARE.
 package tool
 
 import (
+	"fmt"
 	"net/url"
 
 	"log/slog"
@@ -84,5 +85,14 @@ func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 
 func init() {
 	conf.Add("ConfWebSearch", &ConfWebSearch)
+	conf.AddValidator(func() error {
+		if ConfWebSearch.SearchBodySizeMax <= 0 {
+			return fmt.Errorf("SearchBodySizeMax must be > 0")
+		}
+		if _, err := helper.UrlParse(ConfWebSearch.SearXngUrl); err != nil {
+			return fmt.Errorf("SearXngUrl is invalid: %w", err)
+		}
+		return nil
+	})
 	server.Tools.Add(new(TypeWebSearch))
 }

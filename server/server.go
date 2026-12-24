@@ -23,9 +23,15 @@ THE SOFTWARE.
 package server
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
+	"os/signal"
+	"sync/atomic"
+	"syscall"
+	"time"
 
 	"github.com/J-Siu/go-helper-mini/ver"
 	"github.com/J-Siu/go-my-mcp/conf"
@@ -35,6 +41,55 @@ import (
 type TypeServer struct {
 	Server *mcp.Server
 	Auth   TypeAuth
+}
+
+var requestSequence atomic.Uint64
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *statusRecorder) WriteHeader(status int) {
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func (w *statusRecorder) Flush() {
+	w.statusRecorderWriteHeaderIfNeeded()
+	if flusher, ok := w.ResponseWriter.(http.Flusher); ok {
+		flusher.Flush()
+	}
+}
+
+func (w *statusRecorder) statusRecorderWriteHeaderIfNeeded() {
+	if w.status == 0 {
+		w.status = http.StatusOK
+	}
+}
+
+func (w *statusRecorder) Unwrap() http.ResponseWriter {
+	return w.ResponseWriter
+}
+
+func requestLogging(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestID := r.Header.Get("X-Request-ID")
+		if requestID == "" {
+			requestID = fmt.Sprintf("req-%d", requestSequence.Add(1))
+		}
+		w.Header().Set("X-Request-ID", requestID)
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		start := time.Now()
+		next.ServeHTTP(recorder, r)
+		slog.Info("http request",
+			"request_id", requestID,
+			"method", r.Method,
+			"path", r.URL.Path,
+			"status", recorder.status,
+			"remote", r.RemoteAddr,
+			"elapsed_ms", time.Since(start).Milliseconds())
+	})
 }
 
 // Run - register all tools in `tool.Tools` and start mcp server
@@ -56,8 +111,55 @@ func (t *TypeServer) Run() (err error) {
 		func(*http.Request) *mcp.Server { return t.Server },
 		nil,
 	)
-	err = http.ListenAndServe(ConfServer.ListenAddress, t.Auth.Middleware(handler))
-	return fmt.Errorf("%s: %w", prefix, err)
+	mux := http.NewServeMux()
+	mux.Handle("/mcp", t.Auth.Middleware(handler))
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	})
+	mux.HandleFunc("/readyz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ready"}`))
+	})
+
+	httpServer := &http.Server{
+		Addr:              ConfServer.ListenAddress,
+		Handler:           requestLogging(mux),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- httpServer.ListenAndServe()
+	}()
+
+	select {
+	case err = <-errCh:
+		if err != nil && err != http.ErrServerClosed {
+			return fmt.Errorf("%s: %w", prefix, err)
+		}
+		return nil
+	case <-ctx.Done():
+		slog.Info(prefix, "shutdown", "started")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err = httpServer.Shutdown(shutdownCtx); err != nil {
+			return fmt.Errorf("%s: graceful shutdown failed: %w", prefix, err)
+		}
+		if serveErr := <-errCh; serveErr != nil && serveErr != http.ErrServerClosed {
+			return fmt.Errorf("%s: %w", prefix, serveErr)
+		}
+		slog.Info(prefix, "shutdown", "complete")
+		return nil
+	}
 }
 
 var Server TypeServer

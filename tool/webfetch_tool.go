@@ -23,6 +23,7 @@ THE SOFTWARE.
 package tool
 
 import (
+	"fmt"
 	"log/slog"
 
 	"github.com/J-Siu/go-my-mcp/conf"
@@ -69,5 +70,14 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 
 func init() {
 	conf.Add("ConfWebFetch", &ConfWebFetch)
+	conf.AddValidator(func() error {
+		if ConfWebFetch.RedirectMax < 0 {
+			return fmt.Errorf("RedirectMax must be >= 0")
+		}
+		if ConfWebFetch.FetchBodySizeMax <= 0 {
+			return fmt.Errorf("FetchBodySizeMax must be > 0")
+		}
+		return nil
+	})
 	server.Tools.Add(new(TypeWebFetch))
 }

@@ -34,10 +34,10 @@ type TypeTools []Tool
 
 var Tools TypeTools
 
-func (t *TypeTools) Add(tool Tool) { Tools = append(Tools, tool) }
+func (t *TypeTools) Add(tool Tool) { *t = append(*t, tool) }
 
 func (t *TypeTools) Register(server *mcp.Server) {
-	slog.Debug("tool.Tools.Register", "count", len(Tools))
+	slog.Debug("server.Tools.Register", "count", len(*t))
 	for _, tool := range *t {
 		tool.Register(server)
 	}

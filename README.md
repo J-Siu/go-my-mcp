@@ -60,6 +60,15 @@ The MCP endpoint is served at `/mcp` using the streamable HTTP transport:
 http://localhost:9000/mcp
 ```
 
+Health endpoints are available outside MCP authentication:
+
+```text
+GET /healthz
+GET /readyz
+```
+
+Both endpoints return `{"status":"ok"}` or `{"status":"ready"}`. Requests also receive an `X-Request-ID` response header and emit structured request logs.
+
 ## Configuration
 
 ### Precedence
@@ -83,6 +92,7 @@ Lowest to highest:
   "RedirectMax": 10,
   "FetchBodySizeMax": 2097152,
   "SearchBodySizeMax": 2097152,
+  "SkipTlsVerify": false,
   "Debug": false
 }
 ```
@@ -95,10 +105,12 @@ Lowest to highest:
 | `RedirectMax` | int | `10` | Max redirects followed by `web_fetch`; `0` disables following |
 | `FetchBodySizeMax` | int | `2097152` (2 MiB) | `web_fetch` response body limit in bytes |
 | `SearchBodySizeMax` | int | `2097152` (2 MiB) | `web_search` response body limit in bytes |
+| `SkipTlsVerify` | bool | `false` | Skip TLS certificate verification for SearXNG (not recommended) |
 
 `ApiKey` has no flag — it is read from the config file or the environment only, so it stays out of shell history and `ps` output. `config` always shows it as `<redacted>`.
 
 `RedirectMax` must be `>= 0`; the body limits must be `> 0`. Out-of-range values are rejected at startup instead of silently misbehaving.
+`ListenAddress` must include a valid host and port, and `SearXngUrl` must be an HTTP or HTTPS URL.
 
 ### Environment Variables
 

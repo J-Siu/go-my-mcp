@@ -37,9 +37,10 @@ const (
 )
 
 var (
-	Base   TypeBase
-	List   = make(map[string]any)
-	Loaded string // config filepath loaded
+	Base       TypeBase
+	List       = make(map[string]any)
+	Loaded     string // config filepath loaded
+	validators = make([]func() error, 0)
 )
 
 type TypeBase struct {
@@ -53,7 +54,7 @@ func Add(name string, c any) {
 }
 
 // Read the config file
-func Load() {
+func Load() error {
 	const prefix = "TypeConf.Load"
 	var (
 		err error
@@ -74,10 +75,16 @@ func Load() {
 	Loaded = viper.ConfigFileUsed()
 	for _, conf := range List {
 		if err = populate(conf); err != nil {
-			slog.Error(err.Error())
+			return err
 		}
 	}
 	EnableDebug(Base.Debug)
+	for _, validate := range validators {
+		if err = validate(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func init() {
@@ -104,7 +111,6 @@ func registerEnvKeys(c any) {
 	if value.Kind() != reflect.Pointer || value.IsNil() {
 		return
 	}
-
 	value = value.Elem()
 	if value.Kind() != reflect.Struct {
 		return
@@ -119,8 +125,14 @@ func registerEnvKeys(c any) {
 				key = name
 			}
 		}
+
 		if err := viper.BindEnv(key); err != nil {
 			panic("conf.Add: " + err.Error())
 		}
 	}
+}
+
+// AddValidator registers startup configuration validation.
+func AddValidator(validate func() error) {
+	validators = append(validators, validate)
 }

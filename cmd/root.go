@@ -45,7 +45,10 @@ var rootCmd = &cobra.Command{
 	Version: ver.BuildVersion(),
 	// Resolve the effective configuration once for every sub command, after flag parsing
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) (err error) {
-		conf.Load()
+		if err = conf.Load(); err != nil {
+			cmd.SilenceUsage = true
+			return err
+		}
 		if conf.Base.Debug {
 			printConf(true)
 		}

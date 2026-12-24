@@ -22,7 +22,12 @@ THE SOFTWARE.
 
 package server
 
-import "github.com/J-Siu/go-my-mcp/conf"
+import (
+	"fmt"
+	"net"
+
+	"github.com/J-Siu/go-my-mcp/conf"
+)
 
 const (
 	DefaultListenAddress = ":9000"
@@ -38,4 +43,10 @@ var ConfServer = TypeConfServer{ListenAddress: DefaultListenAddress}
 
 func init() {
 	conf.Add("server", &ConfServer)
+	conf.AddValidator(func() error {
+		if _, _, err := net.SplitHostPort(ConfServer.ListenAddress); err != nil {
+			return fmt.Errorf("ListenAddress %q is invalid: %w", ConfServer.ListenAddress, err)
+		}
+		return nil
+	})
 }

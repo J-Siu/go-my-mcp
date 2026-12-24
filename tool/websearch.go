@@ -59,8 +59,6 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 ) {
 	prefix := "TypeSearXng.Search"
 	start := time.Now()
-	// The request state lives in locals: t.Err is shared by every concurrent
-	// call on this long-lived tool.
 	var (
 		body         []byte
 		endpoint_str string
@@ -72,8 +70,12 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 		result       SearchOutput
 	)
 
-	if strings.TrimSpace(input.Query) == "" {
+	input.Query = strings.TrimSpace(input.Query)
+	if input.Query == "" {
 		err = fmt.Errorf("search query must not be empty")
+	}
+	if err == nil && len(input.Query) > 4096 {
+		err = fmt.Errorf("search query exceeds the 4096-byte limit")
 	}
 	// prepare search endpoint
 	slog.Debug(prefix, "query", input.Query)
@@ -96,10 +98,12 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 	if err == nil {
 		httpReq.Header.Set("Accept", "application/json")
 
-		if ConfWebSearch.SkipTlsVerify {
-			httpClient = http.DefaultClient
-		} else {
-			httpClient = &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
+		transport := &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: ConfWebSearch.SkipTlsVerify},
+		}
+		httpClient = &http.Client{
+			Timeout:   15 * time.Second,
+			Transport: transport,
 		}
 		httpRes, err = httpClient.Do(httpReq)
 		if err != nil {
@@ -113,10 +117,13 @@ func (t *TypeWebSearch) Search(ctx context.Context, req *mcp.CallToolRequest, in
 		}
 	}
 	if err == nil {
-		body, err = io.ReadAll(io.LimitReader(httpRes.Body, ConfWebSearch.SearchBodySizeMax))
+		body, err = io.ReadAll(io.LimitReader(httpRes.Body, ConfWebSearch.SearchBodySizeMax+1))
 		if err != nil {
 			err = fmt.Errorf("SearXNG HTTP %s: %s: %w", httpRes.Status, strings.TrimSpace(string(body)), err)
 		}
+	}
+	if err == nil && int64(len(body)) > ConfWebSearch.SearchBodySizeMax {
+		err = fmt.Errorf("SearXNG response exceeds the %d-byte limit", ConfWebSearch.SearchBodySizeMax)
 	}
 	if err == nil {
 		err = json.Unmarshal(body, &result)

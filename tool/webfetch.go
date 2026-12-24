@@ -113,7 +113,7 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 		body, err = io.ReadAll(io.LimitReader(httpRes.Body, ConfWebFetch.FetchBodySizeMax+1))
 	}
 	if err == nil && len(body) > int(ConfWebFetch.FetchBodySizeMax) {
-		err = fmt.Errorf("Exceeds the %d-byte limit", ConfWebFetch.FetchBodySizeMax)
+		err = fmt.Errorf("response exceeds the %d-byte limit", ConfWebFetch.FetchBodySizeMax)
 	}
 	if err != nil {
 		// the caller only gets the error text, so keep the details here
