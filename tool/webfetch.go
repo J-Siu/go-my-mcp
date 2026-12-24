@@ -64,7 +64,7 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 		url_target *url.URL
 	)
 
-	url_target, err = helper.UrlParse(input.URL)
+	url_target, err = helper.ValidateOutboundURL(ctx, input.URL)
 	if err == nil {
 		slog.Debug(prefix, "url", input.URL)
 		result.URL = url_target.String()
@@ -76,6 +76,10 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 
 		client := &http.Client{
 			Timeout: 15 * time.Second,
+			Transport: &http.Transport{
+				DialContext: helper.PublicDialContext,
+				Proxy:       nil,
+			},
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
 				if ConfWebFetch.RedirectMax == 0 {
 					return http.ErrUseLastResponse
@@ -85,7 +89,7 @@ func (t *TypeWebFetch) Fetch(ctx context.Context, req *mcp.CallToolRequest, inpu
 					return fmt.Errorf("stopped after %d redirects", ConfWebFetch.RedirectMax)
 				}
 				// each hop must obey the same rules as the requested URL
-				if _, err := helper.UrlParse(req.URL.String()); err != nil {
+				if _, err := helper.ValidateOutboundURL(req.Context(), req.URL.String()); err != nil {
 					return fmt.Errorf("redirect rejected: %w", err)
 				}
 				slog.Debug(prefix, "redirect", redirects, "to", req.URL.String())
