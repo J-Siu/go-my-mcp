@@ -35,14 +35,8 @@ import (
 	"github.com/spf13/viper"
 )
 
-const (
-	AppName       = "go-my-mcp"
-	DefaultConfig = "~/.config/" + AppName + ".json"
-	EnvPrefix     = "GO_MY_MCP"
-)
-
 var rootCmd = &cobra.Command{
-	Use:     AppName,
+	Use:     conf.AppName,
 	Short:   "MCP for SearXNG",
 	Version: ver.BuildVersion(),
 	// Resolve the effective configuration once for every sub command, after flag parsing
