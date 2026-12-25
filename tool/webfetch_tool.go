@@ -68,16 +68,17 @@ func (t *TypeWebFetch) Register(mcpServer *mcp.Server) {
 	)
 }
 
+func (t *TypeConfWebFetch) Validator() error {
+	if t.RedirectMax < 0 {
+		return fmt.Errorf("RedirectMax must be >= 0")
+	}
+	if t.FetchBodySizeMax <= 0 {
+		return fmt.Errorf("FetchBodySizeMax must be > 0")
+	}
+	return nil
+}
+
 func init() {
-	conf.Add("ConfWebFetch", &ConfWebFetch)
-	conf.AddValidator(func() error {
-		if ConfWebFetch.RedirectMax < 0 {
-			return fmt.Errorf("RedirectMax must be >= 0")
-		}
-		if ConfWebFetch.FetchBodySizeMax <= 0 {
-			return fmt.Errorf("FetchBodySizeMax must be > 0")
-		}
-		return nil
-	})
+	conf.Add("ConfWebFetch", &ConfWebFetch, ConfWebFetch.Validator)
 	server.Tools.Add(new(TypeWebFetch))
 }

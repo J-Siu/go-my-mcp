@@ -83,16 +83,17 @@ func (t *TypeWebSearch) Register(mcpServer *mcp.Server) {
 	)
 }
 
+func (t *TypeConfWebSearch) Validator() error {
+	if t.SearchBodySizeMax <= 0 {
+		return fmt.Errorf("SearchBodySizeMax must be > 0")
+	}
+	if _, err := helper.UrlParse(t.SearXngUrl); err != nil {
+		return fmt.Errorf("SearXngUrl is invalid: %w", err)
+	}
+	return nil
+}
+
 func init() {
-	conf.Add("ConfWebSearch", &ConfWebSearch)
-	conf.AddValidator(func() error {
-		if ConfWebSearch.SearchBodySizeMax <= 0 {
-			return fmt.Errorf("SearchBodySizeMax must be > 0")
-		}
-		if _, err := helper.UrlParse(ConfWebSearch.SearXngUrl); err != nil {
-			return fmt.Errorf("SearXngUrl is invalid: %w", err)
-		}
-		return nil
-	})
+	conf.Add("ConfWebSearch", &ConfWebSearch, ConfWebSearch.Validator)
 	server.Tools.Add(new(TypeWebSearch))
 }

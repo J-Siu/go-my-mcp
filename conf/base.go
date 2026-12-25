@@ -32,37 +32,41 @@ import (
 )
 
 const (
-	AppName   = "go-my-mcp" // config file basename
+	// required
+	AppName   = "go-my-mcp"
 	EnvPrefix = "GO_MY_MCP"
 )
 
 var (
-	Base       TypeBase
+	// required
+	Base   TypeConf
+	Loaded string // config filepath loaded
+	// custom
 	List       = make(map[string]any)
-	Loaded     string // config filepath loaded
 	validators = make([]func() error, 0)
 )
 
-type TypeBase struct {
+type TypeConf struct {
+	// required
 	Debug bool
 }
 
 // Add - add config into the array
-func Add(name string, c any) {
+func Add(name string, c any, validator func() error) {
 	List[name] = c
 	registerEnvKeys(c)
+	if validator != nil {
+		validators = append(validators, validator)
+	}
 }
 
 // Read the config file
-func Load() error {
+func Load() (err error) {
 	const prefix = "TypeConf.Load"
-	var (
-		err error
-	)
 	configFile := viper.GetString("Config")
 	if configFile == "" {
-		viper.AddConfigPath("$HOME/.config")
 		viper.AddConfigPath("$HOME")
+		viper.AddConfigPath("$HOME/.config")
 		viper.AddConfigPath(".")
 		viper.SetConfigName(AppName)
 		viper.SetConfigType("json")
@@ -80,18 +84,20 @@ func Load() error {
 	}
 	EnableDebug(Base.Debug)
 	for _, validate := range validators {
-		if err = validate(); err != nil {
-			return err
+		if validate != nil {
+			if err = validate(); err != nil {
+				return err
+			}
 		}
 	}
-	return nil
+	return err
 }
 
 func init() {
 	viper.SetEnvPrefix(EnvPrefix)
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viper.AutomaticEnv()
-	Add("base", &Base)
+	Add("base", &Base, nil)
 }
 
 // populate - values into all conf in ConfList
@@ -130,9 +136,4 @@ func registerEnvKeys(c any) {
 			panic("conf.Add: " + err.Error())
 		}
 	}
-}
-
-// AddValidator registers startup configuration validation.
-func AddValidator(validate func() error) {
-	validators = append(validators, validate)
 }

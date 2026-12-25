@@ -41,12 +41,13 @@ type TypeConfServer struct {
 
 var ConfServer = TypeConfServer{ListenAddress: DefaultListenAddress}
 
+func (t *TypeConfServer) Validator() error {
+	if _, _, err := net.SplitHostPort(t.ListenAddress); err != nil {
+		return fmt.Errorf("ListenAddress %q is invalid: %w", t.ListenAddress, err)
+	}
+	return nil
+}
+
 func init() {
-	conf.Add("server", &ConfServer)
-	conf.AddValidator(func() error {
-		if _, _, err := net.SplitHostPort(ConfServer.ListenAddress); err != nil {
-			return fmt.Errorf("ListenAddress %q is invalid: %w", ConfServer.ListenAddress, err)
-		}
-		return nil
-	})
+	conf.Add("server", &ConfServer, ConfServer.Validator)
 }
